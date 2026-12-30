@@ -39,8 +39,17 @@
           <button type="button" data-period="3m">3 months</button><button type="button" data-period="6m">6 months</button><button type="button" data-period="ytd">Year to date</button><button type="button" data-period="1y" aria-pressed="true">1 year</button><button type="button" data-period="all">All time</button>
         </div>
         <div class="filter-fields">
-          <label><span>From</span><input id="date-from" type="date"></label>
-          <label><span>To</span><input id="date-to" type="date"></label>
+          <div class="date-range-field">
+            <span class="field-label">Date range</span>
+            <button type="button" id="date-range-trigger" class="date-range-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-range-popover">
+              <svg class="range-calendar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+              <span class="range-label">—</span>
+              <svg class="range-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <input type="hidden" id="date-from">
+            <input type="hidden" id="date-to">
+            <div id="date-range-popover" class="date-range-popover" role="dialog" aria-modal="false" aria-label="Choose date range" hidden></div>
+          </div>
           <label><span>Vehicle</span><select id="vehicle-filter"><option value="all">All vehicles</option></select></label>
           <label><span>Fuel type</span><select id="fuel-filter"><option value="all">All fuel types</option></select></label>
           <button id="reset-filters" class="reset-button" type="button" aria-label="Reset all filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset</button>
