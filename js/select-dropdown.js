@@ -61,9 +61,27 @@ function createCheckIcon() {
   ]);
 }
 
+function createMotorbikeIcon() {
+  return createSvg([
+    { tag: "path", attrs: { d: "m18 14-1-3" } },
+    { tag: "path", attrs: { d: "m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81" } },
+    { tag: "path", attrs: { d: "M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5" } },
+    { tag: "circle", attrs: { cx: "19", cy: "17", r: "3" } },
+    { tag: "circle", attrs: { cx: "5", cy: "17", r: "3" } }
+  ]);
+}
+
+export function isMotorbikeValue(value) {
+  return /motor|bike|scooter|moped/i.test(String(value ?? ""));
+}
+
+function createVehicleIcon(value) {
+  return isMotorbikeValue(value) ? createMotorbikeIcon() : createCarIcon();
+}
+
 function createOptionIcon(value, kind) {
   if (value === "all") return createGridIcon();
-  if (kind === "vehicle") return createCarIcon();
+  if (kind === "vehicle") return createVehicleIcon(value);
   return createDropletIcon();
 }
 
@@ -89,6 +107,7 @@ export function createFilterDropdown({
     trigger.prepend(iconSlot);
   }
   iconSlot.replaceChildren(kind === "vehicle" ? createCarIcon() : createDropletIcon());
+  iconSlot.setAttribute("data-icon-kind", kind === "vehicle" ? "car" : "fuel");
 
   let labelSlot = trigger.querySelector(".fd-trigger-label");
   if (!labelSlot) {
@@ -342,6 +361,13 @@ export function createFilterDropdown({
     const selectedLabel = selectedOption ? selectedOption.textContent : "";
     labelSlot.textContent = selectedLabel;
     trigger.title = selectedLabel;
+    if (kind === "vehicle") {
+      const nextIconKind = select.value !== "all" && isMotorbikeValue(select.value) ? "moto" : "car";
+      if (iconSlot.getAttribute("data-icon-kind") !== nextIconKind) {
+        iconSlot.replaceChildren(nextIconKind === "moto" ? createMotorbikeIcon() : createCarIcon());
+        iconSlot.setAttribute("data-icon-kind", nextIconKind);
+      }
+    }
     popover.setAttribute("aria-label", kind === "vehicle" ? "Vehicle options" : "Fuel type options");
 
     const previousActive = document.activeElement;

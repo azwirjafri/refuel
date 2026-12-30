@@ -215,3 +215,13 @@ select[hidden],.filter-fields select[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){
   .fd-chevron{transition:none}
 }
+
+/* Manual data refresh button */
+.refresh-button{width:30px;height:30px;min-height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--green);cursor:pointer;transition:border-color .2s,background .2s}
+.refresh-button:hover:not(:disabled){border-color:var(--green);background:var(--green-soft)}
+.refresh-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.refresh-button:disabled{opacity:.55;cursor:progress}
+.refresh-button.is-refreshing svg{animation:refresh-data-spin .9s linear infinite}
+@keyframes refresh-data-spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.header-meta{gap:8px}}
+@media(prefers-reduced-motion:reduce){.refresh-button.is-refreshing svg{animation:none}}
