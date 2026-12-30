@@ -1,5 +1,6 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const TYPEAHEAD_TIMEOUT_MS = 600;
+let dropdownSeq = 0;
 
 function el(tag, className) {
   const node = document.createElement(tag);
@@ -75,7 +76,9 @@ export function createFilterDropdown({
   onOpen
 }) {
   const kind = kindParam || (select.id === "vehicle-filter" ? "vehicle" : "fuel");
+  const instanceId = ++dropdownSeq;
   let openState = false;
+  let opening = false;
   let typeBuffer = "";
   let lastKeyTime = 0;
 
@@ -119,11 +122,11 @@ export function createFilterDropdown({
     );
   }
 
-  function buildOptionNode(option, index, selectedValue) {
+  function buildOptionNode(option, index, selectedValue, counts) {
     const isSelected = option.value === selectedValue;
     const item = el("div", "fd-option");
     item.setAttribute("role", "option");
-    if (popover.id) item.id = `${popover.id}-opt-${index}`;
+    item.id = `${popover.id || "fd-popover"}-${instanceId}-${index}`;
     item.setAttribute("aria-selected", isSelected ? "true" : "false");
     item.setAttribute("tabindex", "-1");
     item.setAttribute("data-value", option.value);
@@ -136,13 +139,10 @@ export function createFilterDropdown({
     label.textContent = option.textContent;
 
     const countWrap = el("span", "fd-option-count");
-    if (typeof getCounts === "function") {
-      const counts = getCounts();
-      let count;
-      if (counts && typeof counts.get === "function") count = counts.get(option.value);
-      else if (counts && typeof counts === "object") count = counts[option.value];
-      if (typeof count === "number" && Number.isFinite(count)) countWrap.textContent = String(count);
-    }
+    let count;
+    if (counts && typeof counts.get === "function") count = counts.get(option.value);
+    else if (counts && typeof counts === "object") count = counts[option.value];
+    if (typeof count === "number" && Number.isFinite(count)) countWrap.textContent = String(count);
 
     const checkWrap = el("span", "fd-option-check");
     checkWrap.setAttribute("aria-hidden", "true");
@@ -268,8 +268,13 @@ export function createFilterDropdown({
   popover.addEventListener("focusin", onPopoverFocusIn);
 
   function open() {
-    if (openState) return;
-    if (typeof onOpen === "function") onOpen();
+    if (openState || opening) return;
+    opening = true;
+    try {
+      if (typeof onOpen === "function") onOpen();
+    } finally {
+      opening = false;
+    }
 
     openState = true;
     typeBuffer = "";
@@ -324,7 +329,8 @@ export function createFilterDropdown({
     const previousFocusValue = previousItem ? previousItem.getAttribute("data-value") : null;
 
     const selectedValue = select.value;
-    const nodes = sourceOptions.map((option, index) => buildOptionNode(option, index, selectedValue));
+    const counts = typeof getCounts === "function" ? getCounts() : null;
+    const nodes = sourceOptions.map((option, index) => buildOptionNode(option, index, selectedValue, counts));
     popover.replaceChildren(...nodes);
 
     const items = getOptionElements();
