@@ -50,8 +50,26 @@
             <input type="hidden" id="date-to">
             <div id="date-range-popover" class="date-range-popover" role="dialog" aria-modal="false" aria-label="Choose date range" hidden></div>
           </div>
-          <label><span>Vehicle</span><select id="vehicle-filter"><option value="all">All vehicles</option></select></label>
-          <label><span>Fuel type</span><select id="fuel-filter"><option value="all">All fuel types</option></select></label>
+          <div class="filter-select-field">
+            <span class="field-label">Vehicle</span>
+            <button type="button" id="vehicle-filter-trigger" class="filter-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="vehicle-filter-popover">
+              <span class="fd-trigger-icon" aria-hidden="true"></span>
+              <span class="fd-trigger-label">All vehicles</span>
+              <svg class="fd-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <select id="vehicle-filter" hidden><option value="all">All vehicles</option></select>
+            <div id="vehicle-filter-popover" class="filter-select-popover align-left" role="listbox" aria-label="Vehicle options" hidden></div>
+          </div>
+          <div class="filter-select-field">
+            <span class="field-label">Fuel type</span>
+            <button type="button" id="fuel-filter-trigger" class="filter-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="fuel-filter-popover">
+              <span class="fd-trigger-icon" aria-hidden="true"></span>
+              <span class="fd-trigger-label">All fuel types</span>
+              <svg class="fd-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <select id="fuel-filter" hidden><option value="all">All fuel types</option></select>
+            <div id="fuel-filter-popover" class="filter-select-popover align-right" role="listbox" aria-label="Fuel type options" hidden></div>
+          </div>
           <button id="reset-filters" class="reset-button" type="button" aria-label="Reset all filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>Reset</button>
         </div>
       </section>
