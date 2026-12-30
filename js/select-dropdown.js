@@ -130,6 +130,7 @@ export function createFilterDropdown({
     item.setAttribute("aria-selected", isSelected ? "true" : "false");
     item.setAttribute("tabindex", "-1");
     item.setAttribute("data-value", option.value);
+    item.title = option.textContent;
 
     const iconWrap = el("span", "fd-option-icon");
     iconWrap.setAttribute("aria-hidden", "true");
@@ -182,6 +183,23 @@ export function createFilterDropdown({
     if (!target) return;
     if (!popover.contains(target) && !trigger.contains(target)) {
       close();
+    }
+  }
+
+  function onDocumentFocusIn(event) {
+    const target = event.target;
+    if (!openState || !target) return;
+    if (!popover.contains(target) && !trigger.contains(target)) {
+      close();
+    }
+  }
+
+  function onTriggerKeyDown(event) {
+    if (!openState) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
     }
   }
 
@@ -263,6 +281,7 @@ export function createFilterDropdown({
   }
 
   trigger.addEventListener("click", onTriggerClick);
+  trigger.addEventListener("keydown", onTriggerKeyDown);
   popover.addEventListener("click", onPopoverClick);
   popover.addEventListener("keydown", onPopoverKeyDown);
   popover.addEventListener("focusin", onPopoverFocusIn);
@@ -290,6 +309,7 @@ export function createFilterDropdown({
     }
 
     document.addEventListener("pointerdown", onDocumentPointerDown);
+    document.addEventListener("focusin", onDocumentFocusIn);
   }
 
   function close(focusTrigger = false) {
@@ -299,6 +319,7 @@ export function createFilterDropdown({
     popover.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
     document.removeEventListener("pointerdown", onDocumentPointerDown);
+    document.removeEventListener("focusin", onDocumentFocusIn);
 
     const items = getOptionElements();
     if (items.length) {
@@ -318,7 +339,9 @@ export function createFilterDropdown({
   function sync() {
     const sourceOptions = Array.from(select.options);
     const selectedOption = selectedSourceOption(sourceOptions);
-    labelSlot.textContent = selectedOption ? selectedOption.textContent : "";
+    const selectedLabel = selectedOption ? selectedOption.textContent : "";
+    labelSlot.textContent = selectedLabel;
+    trigger.title = selectedLabel;
     popover.setAttribute("aria-label", kind === "vehicle" ? "Vehicle options" : "Fuel type options");
 
     const previousActive = document.activeElement;
