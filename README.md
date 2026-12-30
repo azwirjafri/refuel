@@ -10,8 +10,10 @@ A lightweight, dependency-free dashboard for personal fuel spending. Refuel read
 - Optional three-month rolling average
 - Vehicle or fuel-type cost breakdown
 - Per-vehicle spending and tank-to-tank fuel-use summaries
-- Duration presets, custom dates, and vehicle/fuel filters
-- Collapsible mobile filter panel
+- Duration presets and a custom dual-month calendar date-range picker with connected range highlighting, record-day dots, and quick presets
+- Custom vehicle and fuel-type dropdowns with matching trigger pills, option icons (including motorbike icons), refuel count badges, and keyboard navigation
+- Icon-only header refresh button that pulls the latest published CSV in place without reloading the page or resetting filters
+- Collapsible mobile filter panel (bottom-sheet calendar and inline dropdowns on narrow screens)
 - Data-quality warnings for duplicate and unusually small refuels
 - Responsive layout, keyboard-accessible controls, and reduced-motion support
 - No accounts, analytics, cookies, API keys, or third-party runtime dependencies
@@ -64,7 +66,7 @@ python -m http.server 8000
 
 Then open `http://localhost:8000`.
 
-If `sheetCsvUrl` is blank or the published sheet cannot be loaded, the included demonstration data is shown.
+If `sheetCsvUrl` is blank or the published sheet cannot be loaded on initial page load, the included demonstration data is shown. Manual in-page refreshes never silently switch existing data to demonstration data on failure.
 
 ## 4. Publish with GitHub Pages
 
@@ -74,7 +76,9 @@ If `sheetCsvUrl` is blank or the published sheet cannot be loaded, the included 
 4. Choose `main` and `/ (root)`, then save.
 5. GitHub provides a URL such as `https://YOUR-NAME.github.io/REPOSITORY/`.
 
-The dashboard reads updates from the published sheet when opened. Google may take several minutes to refresh its published CSV after the sheet changes.
+The dashboard reads updates from the published sheet when opened, and you can also click the circular refresh icon to the left of **Live data** in the header to re-fetch the CSV at any time. A manual refresh keeps your selected date range, vehicle, and fuel filters (recomputing active duration presets against the newest record date), updates refuel counts and calendar dots, and refreshes the **Updated** timestamp. If a manual refresh fails, your current data stays on screen and an inline notice explains why.
+
+Google may take several minutes to refresh its published CSV after the sheet changes, so a brand-new sheet edit may not appear immediately even after refreshing.
 
 ## Configuration
 
@@ -97,12 +101,22 @@ Safe-to-publish settings are in `config.js`:
 - If exact refuel dates are sensitive, publish monthly aggregated rows instead of transaction-level data.
 - To remove access, stop publishing the sheet tab and remove copied data from the website.
 
+## Project structure
+
+- `index.html`, `styles.css` — page markup, filter controls, and editorial theme styles
+- `js/app.js` — data loading, in-place refresh, filter state, and dashboard rendering
+- `js/data.js` — CSV parsing, normalization, aggregation, and comparisons
+- `js/chart.js` — canvas trend chart and tooltip
+- `js/calendar-math.js` — pure local-date helpers, month grid math, and period preset ranges
+- `js/datepicker.js` — custom dual-month date-range picker popover
+- `js/select-dropdown.js` — reusable custom dropdown for vehicle and fuel-type filters
+
 ## Tests
 
-Run the data parser and calculation tests with Node's built-in test runner. No package installation is required:
+Run the test suite with Node's built-in test runner. No package installation is required:
 
 ```powershell
 npm test
 ```
 
-Coverage includes CSV parsing, header normalization, date parsing, month aggregation, comparisons, vehicle summaries, rolling averages, budget calculations, and data-quality warnings.
+Coverage includes CSV parsing, header normalization, date parsing, month aggregation, comparisons, vehicle summaries, rolling averages, budget calculations, data-quality warnings, calendar range/grid math and preset ranges, and vehicle icon classification.
