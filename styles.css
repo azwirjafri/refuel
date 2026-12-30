@@ -126,3 +126,8 @@ input[type="hidden"]{display:none}
 @media(prefers-reduced-motion:reduce){
   .range-chevron{transition:none}
 }
+
+.date-range-field{min-width:0}
+.dp-grid{row-gap:0}
+@media(max-width:760px){.filter-fields{grid-template-columns:minmax(0,1.5fr) 1fr 1fr auto}}
+@media(max-width:480px){.filter-fields{grid-template-columns:1fr 1fr}}
