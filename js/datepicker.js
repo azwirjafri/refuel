@@ -137,7 +137,7 @@ export function createDateRangePicker({
         onApply({ fromIso: toISODate(from), toIso: toISODate(to), period });
       }
     } finally {
-      close();
+      closeAndFocusTrigger();
     }
   }
 
@@ -150,7 +150,7 @@ export function createDateRangePicker({
         onApply({ fromIso, toIso, period: null });
       }
     } finally {
-      close();
+      closeAndFocusTrigger();
     }
   }
 
@@ -214,12 +214,39 @@ export function createDateRangePicker({
     if (spec.kind === "select") {
       const section = popover.querySelectorAll("section.dp-month")[spec.sectionIndex];
       const select = section ? section.querySelector(`.${spec.className}`) : null;
-      if (select) select.focus({ preventScroll: true });
+      if (select && !select.disabled) {
+        select.focus({ preventScroll: true });
+        return;
+      }
+      const fallbackSelect = section ? section.querySelector(".dp-month-select") : null;
+      if (fallbackSelect && !fallbackSelect.disabled) {
+        fallbackSelect.focus({ preventScroll: true });
+        return;
+      }
+      focusDayButton(focusIso);
       return;
     }
     if (spec.kind === "selector") {
       const target = popover.querySelector(spec.selector);
-      if (target && !target.disabled) target.focus({ preventScroll: true });
+      if (target && !target.disabled) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+      if (spec.selector === ".dp-prev" || spec.selector === ".dp-next") {
+        const nav = popover.querySelector(spec.selector);
+        const section = nav ? nav.closest("section.dp-month") : null;
+        const monthSelect = section ? section.querySelector(".dp-month-select") : null;
+        if (monthSelect && !monthSelect.disabled) {
+          monthSelect.focus({ preventScroll: true });
+          return;
+        }
+        const enabledNav = popover.querySelector(".dp-nav:not(:disabled)");
+        if (enabledNav) {
+          enabledNav.focus({ preventScroll: true });
+          return;
+        }
+      }
+      focusDayButton(focusIso);
     }
   }
 
@@ -233,7 +260,7 @@ export function createDateRangePicker({
 
   function buildSelects(view, side, minYear, maxYear, onMonthChange, onYearChange) {
     const monthSelect = el("select", "dp-month-select");
-    monthSelect.setAttribute("aria-label", "Month");
+    monthSelect.setAttribute("aria-label", side === "left" ? "First calendar month" : "Second calendar month");
     for (let m = 0; m < 12; m += 1) {
       const option = el("option", "", MONTH_NAMES[m]);
       option.value = String(m);
@@ -243,7 +270,7 @@ export function createDateRangePicker({
     monthSelect.addEventListener("change", () => onMonthChange(Number(monthSelect.value), side));
 
     const yearSelect = el("select", "dp-year-select");
-    yearSelect.setAttribute("aria-label", "Year");
+    yearSelect.setAttribute("aria-label", side === "left" ? "First calendar year" : "Second calendar year");
     for (let y = minYear; y <= maxYear; y += 1) {
       const option = el("option", "", String(y));
       option.value = String(y);
@@ -426,8 +453,7 @@ export function createDateRangePicker({
     const cancelBtn = el("button", "dp-cancel", "Cancel");
     cancelBtn.type = "button";
     cancelBtn.addEventListener("click", () => {
-      close();
-      trigger.focus();
+      closeAndFocusTrigger();
     });
     const applyBtn = el("button", "dp-apply", "Apply range");
     applyBtn.type = "button";
@@ -453,8 +479,7 @@ export function createDateRangePicker({
   function onDocumentKeyDown(event) {
     if (event.key === "Escape") {
       event.preventDefault();
-      close();
-      trigger.focus();
+      closeAndFocusTrigger();
     }
   }
 
@@ -606,6 +631,11 @@ export function createDateRangePicker({
     document.addEventListener("keydown", onDocumentKeyDown);
 
     focusDayButton(focusIso);
+  }
+
+  function closeAndFocusTrigger() {
+    close();
+    trigger.focus({ preventScroll: true });
   }
 
   function close() {

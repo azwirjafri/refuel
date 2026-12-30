@@ -131,3 +131,18 @@ input[type="hidden"]{display:none}
 .dp-grid{row-gap:0}
 @media(max-width:760px){.filter-fields{grid-template-columns:minmax(0,1.5fr) 1fr 1fr auto}}
 @media(max-width:480px){.filter-fields{grid-template-columns:1fr 1fr}}
+
+/* Final review fixes: month header sizing/centering, mobile sticky chrome */
+.date-range-popover .dp-month-head{position:relative;min-height:32px}
+.date-range-popover .dp-month-head select{min-width:0;width:auto;max-width:none;padding:2px 4px}
+.date-range-popover .dp-month-head .dp-year-select{padding-right:2px;margin-right:auto}
+.date-range-popover .dp-month-head .dp-month-select{margin-left:auto}
+.date-range-popover .dp-month-head .dp-prev{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0}
+.date-range-popover .dp-month-head .dp-next{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+
+@media(max-width:760px){
+  .date-range-popover .dp-presets{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);gap:4px;padding:8px 10px;scrollbar-width:none}
+  .date-range-popover .dp-presets::-webkit-scrollbar{display:none}
+  .date-range-popover .dp-presets .dp-preset{padding:6px 10px;font-size:11px;flex-shrink:0}
+  .date-range-popover .dp-footer{position:sticky;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line)}
+}
